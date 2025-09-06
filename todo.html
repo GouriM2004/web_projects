@@ -65,35 +65,54 @@
         const todoInput = document.getElementById('todoInput');
         const todoList = document.getElementById('todoList');
 
+        // Load todos from localStorage
+        let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function renderTodos() {
+            todoList.innerHTML = '';
+            todos.forEach((todo, idx) => {
+                const li = document.createElement('li');
+                li.className = 'todo-item d-flex align-items-center' + (todo.completed ? ' completed' : '');
+                li.innerHTML = `
+                    <input type="checkbox" class="form-check-input me-2" ${todo.completed ? 'checked' : ''} data-idx="${idx}" onclick="toggleComplete(this)">
+                    <span class="todo-text">${todo.text}</span>
+                    <button class="btn-delete ms-2" data-idx="${idx}" onclick="deleteTodo(this)">&times;</button>
+                `;
+                todoList.appendChild(li);
+            });
+        }
+
         todoForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const task = todoInput.value.trim();
             if (task) {
-                addTodo(task);
+                todos.push({ text: task, completed: false });
+                saveTodos();
+                renderTodos();
                 todoInput.value = '';
             }
         });
 
-        function addTodo(task) {
-            const li = document.createElement('li');
-            li.className = 'todo-item d-flex align-items-center';
-            li.innerHTML = `
-                <input type="checkbox" class="form-check-input me-2" onclick="toggleComplete(this)">
-                <span class="todo-text">${task}</span>
-                <button class="btn-delete ms-2" onclick="deleteTodo(this)">&times;</button>
-            `;
-            todoList.appendChild(li);
-        }
-
         window.toggleComplete = function(checkbox) {
-            const item = checkbox.closest('.todo-item');
-            item.classList.toggle('completed', checkbox.checked);
+            const idx = checkbox.getAttribute('data-idx');
+            todos[idx].completed = checkbox.checked;
+            saveTodos();
+            renderTodos();
         };
 
         window.deleteTodo = function(btn) {
-            const item = btn.closest('.todo-item');
-            item.remove();
+            const idx = btn.getAttribute('data-idx');
+            todos.splice(idx, 1);
+            saveTodos();
+            renderTodos();
         };
+
+        // Initial render
+        renderTodos();
     </script>
 </body>
 </html>
